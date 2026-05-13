@@ -1,0 +1,24 @@
+node_modules/
+.DS_Store
+*.log
+npm-debug.log*
+.env
+.env.local
+
+# 빌드 산출물은 커밋 (정적 호스팅용)
+# dist/ 포함
+
+# Step 하네스 산출물은 별도 관리 (커밋하지 않음)
+step_archive/screenshots/
+step_archive/references/
+step_archive/*.json
+step_archive/*.cjs
+step_archive/*.txt
+step_archive/coverage/
+step_archive/lhci-*/
+step_archive/lhci-*.json
+
+# IDE
+.vscode/
+.idea/
+*.swp

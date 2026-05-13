@@ -1,0 +1,260 @@
+/* @MX:NOTE: 그리드/섹션 레이아웃. 8pt 그리드만 사용. */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--header-h);
+  background: color-mix(in oklab, var(--color-bg) 92%, transparent);
+  backdrop-filter: saturate(140%) blur(8px);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  gap: var(--space-4);
+}
+
+.site-header .logo {
+  font-family: var(--font-serif);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-3);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.progress-nav {
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.progress-nav ol {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.progress-nav a {
+  font-size: var(--fs-4);
+  color: var(--color-muted);
+  text-decoration: none;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.progress-nav a[aria-current="true"] {
+  color: var(--color-fg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+main {
+  padding-bottom: var(--space-8);
+}
+
+.section {
+  padding: var(--space-7) var(--space-3);
+  max-width: var(--max-interactive);
+  margin: 0 auto;
+}
+
+.section .prose {
+  max-width: var(--max-prose);
+  margin: 0 auto;
+}
+
+.section h2 {
+  margin-bottom: var(--space-3);
+}
+
+.section .lede {
+  color: var(--color-muted);
+  margin-bottom: var(--space-5);
+}
+
+/* Hero ─────────────────────────────────────────── */
+
+.hero {
+  min-height: calc(78vh - var(--header-h));
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: var(--space-7) var(--space-3);
+}
+
+.hero h1 {
+  max-width: 16ch;
+  margin-bottom: var(--space-4);
+}
+
+.hero .sub {
+  font-size: var(--fs-3);
+  color: var(--color-muted);
+  max-width: 36ch;
+  margin: 0 auto var(--space-5);
+}
+
+.hero .cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-fg);
+  color: var(--color-bg);
+  border: none;
+  border-radius: var(--radius-xl);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.hero .cta:hover {
+  transform: translateY(-2px);
+}
+
+/* 사용 사례 카드 ─────────────────────────────────── */
+
+.usage-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 769px) {
+  .usage-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+/* 색깔 비유 섹션: Desktop 2-col, Mobile stack ──── */
+
+.color-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 769px) {
+  .color-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* 수학 표 + 단계 수식 카드 ──────────────────────── */
+
+.math-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-4) 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+}
+
+.math-table th,
+.math-table td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.math-table th {
+  font-family: var(--font-ui);
+  background: var(--color-surface);
+  font-weight: var(--fw-bold);
+}
+
+.math-steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+/* 계산기 ───────────────────────────────────────── */
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.calc-result {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.calc-result .big {
+  font-family: var(--font-mono);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-bold);
+  color: var(--color-shared);
+  display: block;
+  margin: var(--space-2) 0;
+}
+
+/* Eve 패널 ─────────────────────────────────────── */
+
+.eve-cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 769px) {
+  .eve-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* 요약 / 핵심 3가지 ─────────────────────────────── */
+
+.summary-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  counter-reset: summary;
+}
+
+.summary-list li {
+  counter-increment: summary;
+  position: relative;
+  padding-left: calc(var(--space-5) + var(--space-2));
+  font-size: var(--fs-3);
+}
+
+.summary-list li::before {
+  content: counter(summary);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--space-5);
+  height: var(--space-5);
+  background: var(--color-fg);
+  color: var(--color-bg);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-weight: var(--fw-bold);
+}
+
+/* Footer ───────────────────────────────────────── */
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-5) var(--space-3);
+  text-align: center;
+  color: var(--color-muted);
+  font-size: var(--fs-4);
+}

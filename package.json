@@ -1,0 +1,36 @@
+{
+  "name": "diffie-hellman-tutorial",
+  "version": "1.0.0",
+  "description": "Diffie-Hellman key exchange interactive web tutorial for beginners",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve -p 5173 .",
+    "build": "node bundle.cjs",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.3",
+    "@lhci/cli": "^0.15.1",
+    "@playwright/test": "^1.60.0",
+    "@vitest/coverage-v8": "^4.1.6",
+    "biome": "^0.3.3",
+    "c8": "^11.0.0",
+    "jscpd": "^4.1.1",
+    "knip": "^6.13.1",
+    "madge": "^8.0.0",
+    "playwright": "^1.60.0",
+    "serve": "^14.2.6",
+    "stylelint": "^17.11.0",
+    "stylelint-config-standard": "^40.0.0",
+    "vitest": "^4.1.6"
+  },
+  "keywords": [
+    "diffie-hellman",
+    "cryptography",
+    "tutorial",
+    "interactive"
+  ],
+  "license": "MIT"
+}

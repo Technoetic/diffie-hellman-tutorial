@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>디피-헬먼 키 교환법 · 인터랙티브 튜토리얼</title>
+  <meta name="description" content="당신의 카톡·웹뱅킹·아이메시지가 어떻게 안전한지, 색깔 섞기로 5분만에 직관으로 이해해봅시다.">
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/base.css">
+  <link rel="stylesheet" href="src/styles/layout.css">
+  <link rel="stylesheet" href="src/styles/components.css">
+  <link rel="stylesheet" href="src/styles/eve-mode.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔐%3C/text%3E%3C/svg%3E">
+</head>
+<body data-eve-mode="off">
+
+  <header class="site-header" role="banner">
+    <a href="#sec-hero" class="logo">디피-헬먼 키 교환법</a>
+    <nav class="progress-nav" aria-label="섹션 진행">
+      <ol>
+        <li><a href="#sec-hero">동기</a></li>
+        <li><a href="#sec-usage">사례</a></li>
+        <li><a href="#sec-color">색깔</a></li>
+        <li><a href="#sec-math">수학</a></li>
+        <li><a href="#sec-calc">계산기</a></li>
+        <li><a href="#sec-eve">도청자</a></li>
+        <li><a href="#sec-limits">한계</a></li>
+        <li><a href="#sec-summary">요약</a></li>
+      </ol>
+    </nav>
+    <button type="button" data-help-open aria-label="키보드 단축키 도움말">?</button>
+  </header>
+
+  <main>
+
+    <!-- 1. Hero -->
+    <section id="sec-hero" class="hero">
+      <div>
+        <h1 data-hero-h1>당신의 카톡은 어떻게 안전할까?</h1>
+        <p class="sub" data-hero-sub></p>
+        <a class="cta" href="#sec-usage" data-hero-cta>시작하기 ↓</a>
+      </div>
+    </section>
+
+    <!-- 2. 사용 사례 -->
+    <section id="sec-usage" class="section">
+      <h2 data-usage-h2></h2>
+      <div class="usage-grid" data-usage-grid></div>
+    </section>
+
+    <!-- 3. 색깔 메타포 -->
+    <section id="sec-color" class="section" data-public-only>
+      <h2 data-color-h2></h2>
+      <p class="lede" data-color-intro></p>
+
+      <div class="color-grid">
+        <!-- 좌: 슬라이더 + 컨트롤 -->
+        <div>
+          <div class="slider-group">
+            <div class="slider-row">
+              <label class="slider-label" for="slider-a" data-secret>
+                <span class="name"><span class="swatch" data-a-swatch></span><span data-a-label></span></span>
+                <span class="hint">슬라이더를 움직여 비밀 값을 바꿔보세요</span>
+              </label>
+              <span class="slider-value" data-a-value data-secret>6</span>
+            </div>
+            <input id="slider-a" type="range" min="2" max="22" value="6" aria-label="앨리스 비밀 a">
+
+            <div class="slider-row">
+              <label class="slider-label" for="slider-b" data-secret>
+                <span class="name"><span class="swatch" data-b-swatch></span><span data-b-label></span></span>
+                <span class="hint">밥의 비밀 색</span>
+              </label>
+              <span class="slider-value" data-b-value data-secret>15</span>
+            </div>
+            <input id="slider-b" type="range" min="2" max="22" value="15" aria-label="밥 비밀 b">
+          </div>
+
+          <div class="player">
+            <button type="button" class="btn primary" data-play>▶ 재생</button>
+            <button type="button" class="btn" data-prev aria-label="이전 단계">◀</button>
+            <button type="button" class="btn" data-next aria-label="다음 단계">▶│</button>
+            <button type="button" class="btn" data-reset aria-label="처음으로">R</button>
+            <div class="step-dots" role="tablist" aria-label="진행 단계">
+              <span class="dot active" role="tab" aria-label="1단계"></span>
+              <span class="dot" role="tab" aria-label="2단계"></span>
+              <span class="dot" role="tab" aria-label="3단계"></span>
+              <span class="dot" role="tab" aria-label="4단계"></span>
+            </div>
+          </div>
+
+          <p class="step-caption" data-step-caption aria-live="polite"></p>
+        </div>
+
+        <!-- 우: 캔버스 -->
+        <div class="canvas-wrap">
+          <canvas class="color-mix" width="480" height="320" aria-label="색깔 합성 시각화"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 수학 변환 -->
+    <section id="sec-math" class="section">
+      <h2 data-math-h2></h2>
+      <p class="lede" data-math-intro></p>
+      <table class="math-table" data-math-table></table>
+      <div class="math-steps" data-math-panel></div>
+    </section>
+
+    <!-- 5. 직접 계산기 -->
+    <section id="sec-calc" class="section">
+      <h2 data-calc-h2></h2>
+      <p class="lede" data-calc-intro></p>
+      <div data-calculator></div>
+    </section>
+
+    <!-- 6. 도청자 시뮬레이션 -->
+    <section id="sec-eve" class="section">
+      <h2 data-eve-h2></h2>
+      <label class="eve-toggle">
+        <input type="checkbox" id="eve-toggle">
+        <span class="track"></span>
+        <span class="label" data-eve-toggle-label></span>
+      </label>
+      <div data-eve-panel></div>
+    </section>
+
+    <!-- 7. 한계 -->
+    <section id="sec-limits" class="section">
+      <h2 data-limits-h2></h2>
+      <p data-limits-body></p>
+    </section>
+
+    <!-- 8. 요약 -->
+    <section id="sec-summary" class="section">
+      <h2 data-summary-h2></h2>
+      <ol class="summary-list" data-summary-list></ol>
+
+      <h3 style="margin-top: var(--space-6); font-family: var(--font-ui); font-size: 1rem;">더 알아보기</h3>
+      <ul data-further></ul>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p data-footer-license></p>
+    <p data-footer-note></p>
+  </footer>
+
+  <dialog data-help-dialog class="help-dialog">
+    <h3 data-help-title></h3>
+    <table>
+      <tbody data-help-tbody></tbody>
+    </table>
+    <p style="margin-top: var(--space-3); text-align: right;">
+      <button type="button" data-help-close>닫기</button>
+    </p>
+  </dialog>
+
+  <noscript>
+    <p style="padding: var(--space-4); text-align: center;">
+      이 튜토리얼은 JavaScript가 필요합니다. 활성화 후 다시 시도해주세요.
+    </p>
+  </noscript>
+
+  <script type="module" src="src/scripts/main.js"></script>
+</body>
+</html>

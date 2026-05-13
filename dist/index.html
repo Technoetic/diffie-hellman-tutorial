@@ -1,0 +1,2174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>디피-헬먼 키 교환법 · 인터랙티브 튜토리얼</title>
+  <meta name="description" content="당신의 카톡·웹뱅킹·아이메시지가 어떻게 안전한지, 색깔 섞기로 5분만에 직관으로 이해해봅시다.">
+  <style>
+/* @MX:NOTE: 디자인 토큰 단일 출처. CLAUDE.md AI Slop 방지 60-30-10 규칙 준수. */
+/* @MX:ANCHOR fan_in≥3: layout.css / components.css / eve-mode.css 모두 의존 */
+/* @MX:REASON 토큰 변경 시 단일 지점만 수정 */
+
+:root {
+  /* ── Color (60-30-10) ───────────────────────────── */
+  --color-bg:       #FAFAF7;
+  --color-fg:       #1A1A1A;
+  --color-muted:    #6B6B6B;
+  --color-border:   #E5E5E0;
+  --color-surface:  #FFFFFF;
+
+  /* 등장인물 색 (10% 액센트, 역할별) */
+  --color-alice:    #E94C7B;  /* 분홍 - Alice 비밀 */
+  --color-bob:      #3DB6E0;  /* 시안 - Bob 비밀 */
+  --color-public:   #F4D35E;  /* 노랑 - 공개 시작값 */
+  --color-mix-a:    #E89A6E;  /* Alice 혼합 (공개) */
+  --color-mix-b:    #7FBFD9;  /* Bob 혼합 (공개) */
+  --color-shared:   #6B4E9B;  /* 보라 - 공유 비밀 */
+  --color-eve:      #C0382B;  /* 빨강 - 도청자 경고 */
+
+  /* ── Space (8pt grid only) ──────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+
+  /* ── Radius (5 levels) ──────────────────────────── */
+  --radius-none: 0;
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+
+  /* ── Typography (max 4 sizes × 2 weights) ───────── */
+  --font-ui:    -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: Georgia, "Source Serif Pro", "Times New Roman", serif;
+  --font-mono:  "JetBrains Mono", "SF Mono", Menlo, Consolas, "Courier New", monospace;
+
+  --fs-1: clamp(2rem, 4.5vw, 2.75rem);   /* Hero H1 32~44 */
+  --fs-2: clamp(1.375rem, 2.5vw, 1.625rem); /* Section H2 22~26 */
+  --fs-3: 1rem;                          /* Body 16 */
+  --fs-4: 0.875rem;                      /* Caption 14 */
+
+  --fw-regular: 400;
+  --fw-bold:    700;
+
+  --lh-tight: 1.2;
+  --lh-base:  1.6;
+
+  /* ── Layout ─────────────────────────────────────── */
+  --max-prose:       720px;
+  --max-interactive: 1080px;
+  --header-h:        56px;
+
+  /* ── Shadow ─────────────────────────────────────── */
+  --shadow-none: none;
+  --shadow-sm:   0 1px 2px rgba(0, 0, 0, .04);
+  --shadow-md:   0 4px 12px rgba(0, 0, 0, .06);
+
+  /* ── Motion ─────────────────────────────────────── */
+  --dur-fast:  120ms;
+  --dur-base:  300ms;
+  --dur-slow:  600ms;
+  --ease-out:  cubic-bezier(.2, .8, .2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg:      #0F0F0E;
+    --color-fg:      #FAFAF7;
+    --color-muted:   #9A9A95;
+    --color-border:  #2A2A28;
+    --color-surface: #18181A;
+  }
+}
+
+</style>
+  <style>
+/* @MX:NOTE: CSS reset + 기본 타이포 */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + var(--space-3));
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-ui);
+  font-size: var(--fs-3);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, p, ul, ol, figure {
+  margin: 0;
+}
+
+h1 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-2);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+
+p {
+  max-width: var(--max-prose);
+}
+
+a {
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-alice);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  transition: background var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out);
+  min-height: 44px;
+  min-width: 44px;
+}
+
+button:hover {
+  background: var(--color-surface);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  min-height: 44px;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  background: var(--color-surface);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
+
+img,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 스크린리더 전용 텍스트 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+</style>
+  <style>
+/* @MX:NOTE: 그리드/섹션 레이아웃. 8pt 그리드만 사용. */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--header-h);
+  background: color-mix(in oklab, var(--color-bg) 92%, transparent);
+  backdrop-filter: saturate(140%) blur(8px);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  gap: var(--space-4);
+}
+
+.site-header .logo {
+  font-family: var(--font-serif);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-3);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.progress-nav {
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.progress-nav ol {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.progress-nav a {
+  font-size: var(--fs-4);
+  color: var(--color-muted);
+  text-decoration: none;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.progress-nav a[aria-current="true"] {
+  color: var(--color-fg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+main {
+  padding-bottom: var(--space-8);
+}
+
+.section {
+  padding: var(--space-7) var(--space-3);
+  max-width: var(--max-interactive);
+  margin: 0 auto;
+}
+
+.section .prose {
+  max-width: var(--max-prose);
+  margin: 0 auto;
+}
+
+.section h2 {
+  margin-bottom: var(--space-3);
+}
+
+.section .lede {
+  color: var(--color-muted);
+  margin-bottom: var(--space-5);
+}
+
+/* Hero ─────────────────────────────────────────── */
+
+.hero {
+  min-height: calc(78vh - var(--header-h));
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: var(--space-7) var(--space-3);
+}
+
+.hero h1 {
+  max-width: 16ch;
+  margin-bottom: var(--space-4);
+}
+
+.hero .sub {
+  font-size: var(--fs-3);
+  color: var(--color-muted);
+  max-width: 36ch;
+  margin: 0 auto var(--space-5);
+}
+
+.hero .cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-fg);
+  color: var(--color-bg);
+  border: none;
+  border-radius: var(--radius-xl);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.hero .cta:hover {
+  transform: translateY(-2px);
+}
+
+/* 사용 사례 카드 ─────────────────────────────────── */
+
+.usage-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 769px) {
+  .usage-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+/* 색깔 비유 섹션: Desktop 2-col, Mobile stack ──── */
+
+.color-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 769px) {
+  .color-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* 수학 표 + 단계 수식 카드 ──────────────────────── */
+
+.math-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-4) 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+}
+
+.math-table th,
+.math-table td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.math-table th {
+  font-family: var(--font-ui);
+  background: var(--color-surface);
+  font-weight: var(--fw-bold);
+}
+
+.math-steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+/* 계산기 ───────────────────────────────────────── */
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.calc-result {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.calc-result .big {
+  font-family: var(--font-mono);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-bold);
+  color: var(--color-shared);
+  display: block;
+  margin: var(--space-2) 0;
+}
+
+/* Eve 패널 ─────────────────────────────────────── */
+
+.eve-cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 769px) {
+  .eve-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* 요약 / 핵심 3가지 ─────────────────────────────── */
+
+.summary-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  counter-reset: summary;
+}
+
+.summary-list li {
+  counter-increment: summary;
+  position: relative;
+  padding-left: calc(var(--space-5) + var(--space-2));
+  font-size: var(--fs-3);
+}
+
+.summary-list li::before {
+  content: counter(summary);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--space-5);
+  height: var(--space-5);
+  background: var(--color-fg);
+  color: var(--color-bg);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-weight: var(--fw-bold);
+}
+
+/* Footer ───────────────────────────────────────── */
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-5) var(--space-3);
+  text-align: center;
+  color: var(--color-muted);
+  font-size: var(--fs-4);
+}
+
+</style>
+  <style>
+/* @MX:NOTE: 카드/슬라이더/버튼/캔버스/뱃지 컴포넌트 */
+
+/* 카드 (사용 사례) ────────────────────────────── */
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  transition: transform var(--dur-base) var(--ease-out),
+              box-shadow var(--dur-base) var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.card .card-app {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: var(--fw-bold);
+}
+
+.card .card-tech {
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+  color: var(--color-muted);
+}
+
+/* 슬라이더 ───────────────────────────────────── */
+
+.slider-group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.slider-label {
+  font-size: var(--fs-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slider-label .name {
+  font-weight: var(--fw-bold);
+}
+
+.slider-label .swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: var(--space-1);
+  border: 1px solid var(--color-border);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+  height: 36px;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 2px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-fg);
+  border: 3px solid var(--color-bg);
+  margin-top: -8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.18);
+}
+
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-alice);
+  outline-offset: 2px;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 2px;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-fg);
+  border: 3px solid var(--color-bg);
+  box-shadow: 0 1px 3px rgba(0,0,0,.18);
+}
+
+.slider-value {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-bold);
+  width: 3ch;
+  text-align: right;
+}
+
+/* Stepper 버튼 ─────────────────────────────── */
+
+.player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.player .btn {
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+}
+
+.player .btn.primary {
+  background: var(--color-fg);
+  color: var(--color-bg);
+  border-color: var(--color-fg);
+}
+
+.player .step-dots {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.player .step-dots .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-border);
+  transition: background var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+
+.player .step-dots .dot.active {
+  background: var(--color-fg);
+  transform: scale(1.2);
+}
+
+.step-caption {
+  margin-top: var(--space-3);
+  font-size: var(--fs-3);
+  color: var(--color-muted);
+  min-height: 3em;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+/* Canvas ───────────────────────────────────── */
+
+.canvas-wrap {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  overflow: hidden;
+  min-height: 240px;
+  contain: layout;
+}
+
+canvas.color-mix {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+/* 수식 카드 ────────────────────────────────── */
+
+.formula-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-3);
+  white-space: pre-wrap;
+  color: var(--color-muted);
+  transition: color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out),
+              background var(--dur-base) var(--ease-out);
+}
+
+.formula-card[data-active="true"] {
+  color: var(--color-fg);
+  border-color: var(--color-fg);
+  background: var(--color-bg);
+}
+
+.formula-card .step-num {
+  font-family: var(--font-ui);
+  font-size: var(--fs-4);
+  color: var(--color-muted);
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+.formula-card[data-active="true"] .step-num {
+  color: var(--color-fg);
+  font-weight: var(--fw-bold);
+}
+
+/* 결과 뱃지 ────────────────────────────────── */
+
+.badge-ok {
+  color: var(--color-shared);
+  font-weight: var(--fw-bold);
+}
+
+.badge-fail {
+  color: var(--color-eve);
+  font-weight: var(--fw-bold);
+}
+
+/* Eve 토글 (큰 스위치) ──────────────────────── */
+
+.eve-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+  user-select: none;
+}
+
+.eve-toggle input { display: none; }
+
+.eve-toggle .track {
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--color-border);
+  position: relative;
+  transition: background var(--dur-base) var(--ease-out);
+}
+
+.eve-toggle .track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.eve-toggle input:checked + .track {
+  background: var(--color-eve);
+}
+
+.eve-toggle input:checked + .track::after {
+  transform: translateX(24px);
+}
+
+.eve-toggle .label {
+  font-weight: var(--fw-bold);
+}
+
+.eve-info {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+}
+
+.eve-info h4 {
+  font-family: var(--font-ui);
+  font-size: var(--fs-3);
+  margin: 0 0 var(--space-2);
+}
+
+.eve-info dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+}
+
+.eve-info dt { color: var(--color-muted); }
+.eve-info dd { margin: 0; font-weight: var(--fw-bold); }
+.eve-info .locked { color: var(--color-eve); }
+
+/* Form group (계산기) ─────────────────────────── */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.form-group label {
+  font-size: var(--fs-4);
+  font-weight: var(--fw-bold);
+}
+
+.form-group .error {
+  color: var(--color-eve);
+  font-size: var(--fs-4);
+  min-height: 1.4em;
+}
+
+/* 도움말 모달 ─────────────────────────────── */
+
+.help-dialog {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  max-width: 400px;
+  background: var(--color-surface);
+  color: var(--color-fg);
+}
+
+.help-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.help-dialog table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.help-dialog td {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--fs-4);
+}
+
+.help-dialog td:first-child {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-bold);
+}
+
+</style>
+  <style>
+/* @MX:NOTE: 도청자 모드 활성 시 시각 효과 */
+
+body[data-eve-mode="on"] {
+  --eve-tint: color-mix(in oklab, var(--color-eve) 8%, transparent);
+}
+
+body[data-eve-mode="on"] .section[data-public-only] [data-secret] {
+  filter: blur(6px);
+  pointer-events: none;
+  position: relative;
+}
+
+body[data-eve-mode="on"] [data-secret-mark]::after {
+  content: " 🔒";
+}
+
+body[data-eve-mode="on"] .eve-info[data-eve-view] {
+  border-color: var(--color-eve);
+  background: var(--eve-tint);
+}
+
+</style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔐%3C/text%3E%3C/svg%3E">
+</head>
+<body data-eve-mode="off">
+
+  <header class="site-header" role="banner">
+    <a href="#sec-hero" class="logo">디피-헬먼 키 교환법</a>
+    <nav class="progress-nav" aria-label="섹션 진행">
+      <ol>
+        <li><a href="#sec-hero">동기</a></li>
+        <li><a href="#sec-usage">사례</a></li>
+        <li><a href="#sec-color">색깔</a></li>
+        <li><a href="#sec-math">수학</a></li>
+        <li><a href="#sec-calc">계산기</a></li>
+        <li><a href="#sec-eve">도청자</a></li>
+        <li><a href="#sec-limits">한계</a></li>
+        <li><a href="#sec-summary">요약</a></li>
+      </ol>
+    </nav>
+    <button type="button" data-help-open aria-label="키보드 단축키 도움말">?</button>
+  </header>
+
+  <main>
+
+    <!-- 1. Hero -->
+    <section id="sec-hero" class="hero">
+      <div>
+        <h1 data-hero-h1>당신의 카톡은 어떻게 안전할까?</h1>
+        <p class="sub" data-hero-sub></p>
+        <a class="cta" href="#sec-usage" data-hero-cta>시작하기 ↓</a>
+      </div>
+    </section>
+
+    <!-- 2. 사용 사례 -->
+    <section id="sec-usage" class="section">
+      <h2 data-usage-h2></h2>
+      <div class="usage-grid" data-usage-grid></div>
+    </section>
+
+    <!-- 3. 색깔 메타포 -->
+    <section id="sec-color" class="section" data-public-only>
+      <h2 data-color-h2></h2>
+      <p class="lede" data-color-intro></p>
+
+      <div class="color-grid">
+        <!-- 좌: 슬라이더 + 컨트롤 -->
+        <div>
+          <div class="slider-group">
+            <div class="slider-row">
+              <label class="slider-label" for="slider-a" data-secret>
+                <span class="name"><span class="swatch" data-a-swatch></span><span data-a-label></span></span>
+                <span class="hint">슬라이더를 움직여 비밀 값을 바꿔보세요</span>
+              </label>
+              <span class="slider-value" data-a-value data-secret>6</span>
+            </div>
+            <input id="slider-a" type="range" min="2" max="22" value="6" aria-label="앨리스 비밀 a">
+
+            <div class="slider-row">
+              <label class="slider-label" for="slider-b" data-secret>
+                <span class="name"><span class="swatch" data-b-swatch></span><span data-b-label></span></span>
+                <span class="hint">밥의 비밀 색</span>
+              </label>
+              <span class="slider-value" data-b-value data-secret>15</span>
+            </div>
+            <input id="slider-b" type="range" min="2" max="22" value="15" aria-label="밥 비밀 b">
+          </div>
+
+          <div class="player">
+            <button type="button" class="btn primary" data-play>▶ 재생</button>
+            <button type="button" class="btn" data-prev aria-label="이전 단계">◀</button>
+            <button type="button" class="btn" data-next aria-label="다음 단계">▶│</button>
+            <button type="button" class="btn" data-reset aria-label="처음으로">R</button>
+            <div class="step-dots" role="tablist" aria-label="진행 단계">
+              <span class="dot active" role="tab" aria-label="1단계"></span>
+              <span class="dot" role="tab" aria-label="2단계"></span>
+              <span class="dot" role="tab" aria-label="3단계"></span>
+              <span class="dot" role="tab" aria-label="4단계"></span>
+            </div>
+          </div>
+
+          <p class="step-caption" data-step-caption aria-live="polite"></p>
+        </div>
+
+        <!-- 우: 캔버스 -->
+        <div class="canvas-wrap">
+          <canvas class="color-mix" width="480" height="320" aria-label="색깔 합성 시각화"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 수학 변환 -->
+    <section id="sec-math" class="section">
+      <h2 data-math-h2></h2>
+      <p class="lede" data-math-intro></p>
+      <table class="math-table" data-math-table></table>
+      <div class="math-steps" data-math-panel></div>
+    </section>
+
+    <!-- 5. 직접 계산기 -->
+    <section id="sec-calc" class="section">
+      <h2 data-calc-h2></h2>
+      <p class="lede" data-calc-intro></p>
+      <div data-calculator></div>
+    </section>
+
+    <!-- 6. 도청자 시뮬레이션 -->
+    <section id="sec-eve" class="section">
+      <h2 data-eve-h2></h2>
+      <label class="eve-toggle">
+        <input type="checkbox" id="eve-toggle">
+        <span class="track"></span>
+        <span class="label" data-eve-toggle-label></span>
+      </label>
+      <div data-eve-panel></div>
+    </section>
+
+    <!-- 7. 한계 -->
+    <section id="sec-limits" class="section">
+      <h2 data-limits-h2></h2>
+      <p data-limits-body></p>
+    </section>
+
+    <!-- 8. 요약 -->
+    <section id="sec-summary" class="section">
+      <h2 data-summary-h2></h2>
+      <ol class="summary-list" data-summary-list></ol>
+
+      <h3 style="margin-top: var(--space-6); font-family: var(--font-ui); font-size: 1rem;">더 알아보기</h3>
+      <ul data-further></ul>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p data-footer-license></p>
+    <p data-footer-note></p>
+  </footer>
+
+  <dialog data-help-dialog class="help-dialog">
+    <h3 data-help-title></h3>
+    <table>
+      <tbody data-help-tbody></tbody>
+    </table>
+    <p style="margin-top: var(--space-3); text-align: right;">
+      <button type="button" data-help-close>닫기</button>
+    </p>
+  </dialog>
+
+  <noscript>
+    <p style="padding: var(--space-4); text-align: center;">
+      이 튜토리얼은 JavaScript가 필요합니다. 활성화 후 다시 시도해주세요.
+    </p>
+  </noscript>
+
+  <script>
+// ----- src/scripts/stepper.js -----
+// @MX:NOTE: 4단계 stepper 상태 머신. play/pause/next/prev/reset 통합.
+
+class Stepper {
+  #step = 0;
+  #playing = false;
+  #timerId = null;
+  #total;
+  #interval;
+  #onChange;
+
+  constructor({ totalSteps = 4, intervalMs = 1600, onChange = () => {} } = {}) {
+    this.#total = totalSteps;
+    this.#interval = intervalMs;
+    this.#onChange = onChange;
+  }
+
+  get currentStep() { return this.#step; }
+  get isPlaying() { return this.#playing; }
+  get totalSteps() { return this.#total; }
+
+  next() {
+    this.#step = (this.#step + 1) % this.#total;
+    this.#emit();
+  }
+
+  prev() {
+    this.#step = (this.#step - 1 + this.#total) % this.#total;
+    this.#emit();
+  }
+
+  goto(step) {
+    const n = Math.max(0, Math.min(this.#total - 1, step | 0));
+    if (n === this.#step) return;
+    this.#step = n;
+    this.#emit();
+  }
+
+  play() {
+    if (this.#playing) return;
+    this.#playing = true;
+    this.#emit();
+    this.#timerId = setInterval(() => {
+      if (this.#step === this.#total - 1) {
+        // 마지막 단계에 도달하면 일시정지
+        this.pause();
+        return;
+      }
+      this.next();
+    }, this.#interval);
+  }
+
+  pause() {
+    if (!this.#playing) return;
+    this.#playing = false;
+    if (this.#timerId !== null) {
+      clearInterval(this.#timerId);
+      this.#timerId = null;
+    }
+    this.#emit();
+  }
+
+  toggle() {
+    if (this.#playing) this.pause();
+    else this.play();
+  }
+
+  reset() {
+    this.pause();
+    this.#step = 0;
+    this.#emit();
+  }
+
+  destroy() {
+    this.pause();
+    this.#onChange = () => {};
+  }
+
+  #emit() {
+    this.#onChange({ step: this.#step, playing: this.#playing });
+  }
+}
+
+
+// ----- src/scripts/controls.js -----
+// @MX:NOTE: 슬라이더 + 키보드 + 토글 입력 통합. AbortController로 cleanup.
+
+class Controls {
+  #abortCtl;
+  #aSlider; #bSlider; #eveToggle; #onChange;
+
+  constructor({ aSlider, bSlider, eveToggle, onChange = () => {} }) {
+    this.#aSlider = aSlider;
+    this.#bSlider = bSlider;
+    this.#eveToggle = eveToggle;
+    this.#onChange = onChange;
+    this.#abortCtl = new AbortController();
+  }
+
+  init() {
+    const sig = this.#abortCtl.signal;
+    let raf = null;
+    const debouncedSlider = (key) => (e) => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        this.#onChange({ [key]: BigInt(e.target.value) });
+      });
+    };
+
+    if (this.#aSlider) {
+      this.#aSlider.addEventListener("input", debouncedSlider("a"), { signal: sig });
+    }
+    if (this.#bSlider) {
+      this.#bSlider.addEventListener("input", debouncedSlider("b"), { signal: sig });
+    }
+    if (this.#eveToggle) {
+      this.#eveToggle.addEventListener("change", (e) => {
+        this.#onChange({ eveMode: !!e.target.checked });
+      }, { signal: sig });
+    }
+  }
+
+  /**
+   * 전역 키보드 단축키 바인딩.
+   * @param {object} handlers - { onTogglePlay, onNext, onPrev, onReset, onEve, onHelp }
+   */
+  bindKeyboard(handlers = {}) {
+    const sig = this.#abortCtl.signal;
+    document.addEventListener("keydown", (e) => {
+      // 입력 필드에서는 단축키 무시 (?만 예외)
+      const tag = e.target?.tagName;
+      const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+      switch (e.key) {
+        case " ":
+        case "Spacebar":
+          if (!isTyping) { e.preventDefault(); handlers.onTogglePlay?.(); }
+          break;
+        case "ArrowRight":
+          if (!isTyping) { e.preventDefault(); handlers.onNext?.(); }
+          break;
+        case "ArrowLeft":
+          if (!isTyping) { e.preventDefault(); handlers.onPrev?.(); }
+          break;
+        case "r":
+        case "R":
+          if (!isTyping) handlers.onReset?.();
+          break;
+        case "e":
+        case "E":
+          if (!isTyping) handlers.onEve?.();
+          break;
+        case "?":
+          handlers.onHelp?.();
+          break;
+      }
+    }, { signal: sig });
+  }
+
+  destroy() {
+    this.#abortCtl.abort();
+  }
+}
+
+
+// ----- src/scripts/dh-math.js -----
+// @MX:ANCHOR fan_in≥3: color-mix-canvas / math-panel / calculator / eve-panel 모두 사용
+// @MX:REASON 디피-헬먼 수학 단일 진실 출처 — 분산 구현 시 정합성 깨짐
+
+/**
+ * Diffie-Hellman 수학 유틸리티.
+ * 모든 큰 수는 BigInt로 처리하여 정밀도 손실을 막는다.
+ */
+class DHMath {
+  /**
+   * 빠른 모듈러 거듭제곱 (square-and-multiply).
+   * base^exp mod m
+   */
+  static modPow(base, exp, mod) {
+    base = BigInt(base);
+    exp = BigInt(exp);
+    mod = BigInt(mod);
+    if (mod === 1n) return 0n;
+    let result = 1n;
+    base = base % mod;
+    while (exp > 0n) {
+      if (exp & 1n) result = (result * base) % mod;
+      exp >>= 1n;
+      base = (base * base) % mod;
+    }
+    return result;
+  }
+
+  /**
+   * DH 한 라운드 전체 계산.
+   * @returns {{ A:BigInt, B:BigInt, sAlice:BigInt, sBob:BigInt, equal:boolean }}
+   */
+  static computeStep(p, g, a, b) {
+    p = BigInt(p);
+    g = BigInt(g);
+    a = BigInt(a);
+    b = BigInt(b);
+    const A = DHMath.modPow(g, a, p);
+    const B = DHMath.modPow(g, b, p);
+    const sAlice = DHMath.modPow(B, a, p);
+    const sBob = DHMath.modPow(A, b, p);
+    return { A, B, sAlice, sBob, equal: sAlice === sBob };
+  }
+
+  /**
+   * 도청자(Eve)가 알 수 있는 정보만 반환.
+   * a, b, shared 비밀은 '?' 마스킹.
+   */
+  static eveSees(p, g, A, B) {
+    return {
+      p: String(p), g: String(g),
+      A: String(A), B: String(B),
+      a: "?", b: "?", shared: "?"
+    };
+  }
+
+  /** 소수 판정. n < 2^32에서 결정론적 Miller-Rabin. */
+  static isPrime(n) {
+    n = BigInt(n);
+    if (n < 2n) return false;
+    if (n < 4n) return true;
+    if (n % 2n === 0n) return false;
+    const witnesses = [2n, 3n, 5n, 7n, 11n, 13n];
+    let d = n - 1n;
+    let r = 0n;
+    while (d % 2n === 0n) { d /= 2n; r += 1n; }
+    outer: for (const a of witnesses) {
+      if (a >= n) continue;
+      let x = DHMath.modPow(a, d, n);
+      if (x === 1n || x === n - 1n) continue;
+      for (let i = 0n; i < r - 1n; i++) {
+        x = (x * x) % n;
+        if (x === n - 1n) continue outer;
+      }
+      return false;
+    }
+    return true;
+  }
+
+  /** n 이상에서 가장 가까운 소수 반환. */
+  static nearestPrime(n) {
+    n = BigInt(n);
+    if (n < 2n) return 2n;
+    let candidate = n;
+    if (candidate % 2n === 0n) candidate += 1n;
+    while (!DHMath.isPrime(candidate)) candidate += 2n;
+    return candidate;
+  }
+
+  /**
+   * 숫자 → HSL 매핑. 0..p-1을 0..360°로 균등 분포.
+   * @returns {{ h:number, s:number, l:number }}
+   */
+  static numberToHsl(n, p, sat = 65, light = 55) {
+    const N = Number(n);
+    const P = Number(p);
+    const h = ((N / Math.max(P, 1)) * 360) % 360;
+    return { h, s: sat, l: light };
+  }
+
+  /**
+   * HSL 가중 평균 합성 (직관적 색 섞기).
+   * 수학과 무관 — 시각화 전용.
+   */
+  static colorMix(c1, c2, weight = 0.5) {
+    const w = Math.max(0, Math.min(1, weight));
+    // 각도 평균은 원형 거리 고려
+    const h1 = c1.h, h2 = c2.h;
+    let dh = h2 - h1;
+    if (dh > 180) dh -= 360;
+    if (dh < -180) dh += 360;
+    const h = (h1 + w * dh + 360) % 360;
+    const s = c1.s * (1 - w) + c2.s * w;
+    const l = c1.l * (1 - w) + c2.l * w;
+    return { h, s, l };
+  }
+
+  static hslToCss({ h, s, l }) {
+    return `hsl(${h.toFixed(1)} ${s.toFixed(1)}% ${l.toFixed(1)}%)`;
+  }
+}
+
+// 콘솔 실험용 (nakov 톤 차용, step017_chunk1)
+if (typeof window !== "undefined") {
+  window.DH = DHMath;
+}
+
+
+// ----- src/scripts/color-mix-canvas.js -----
+// @MX:NOTE: 4단계 색깔 비유 캔버스 렌더러. HiDPI 지원 (animated-curves 패턴 차용).
+
+
+
+const PUBLIC_HSL = { h: 50, s: 90, l: 60 };   // 노란 (g와 무관, 시각용 고정)
+const ALICE_BASE_HSL = { h: 340, s: 75, l: 55 }; // 분홍 base
+const BOB_BASE_HSL = { h: 195, s: 75, l: 55 };   // 시안 base
+
+class ColorMixCanvas {
+  #canvas; #ctx;
+  #w; #h;
+  #ro;
+  #needsInit = false;
+
+  constructor(canvas) {
+    this.#canvas = canvas;
+  }
+
+  init() {
+    const ctx = this.#canvas.getContext("2d", { alpha: false });
+    const ratio = window.devicePixelRatio || 1;
+    const rect = this.#canvas.getBoundingClientRect();
+    const w = rect.width || 480;
+    const h = rect.height || 320;
+    this.#canvas.width = Math.floor(w * ratio);
+    this.#canvas.height = Math.floor(h * ratio);
+    this.#canvas.style.width = `${w}px`;
+    this.#canvas.style.height = `${h}px`;
+    ctx.scale(ratio, ratio);
+    this.#ctx = ctx;
+    this.#w = w;
+    this.#h = h;
+    if (!this.#ro && typeof ResizeObserver !== "undefined") {
+      this.#ro = new ResizeObserver(() => { this.#needsInit = true; });
+      this.#ro.observe(this.#canvas);
+    }
+  }
+
+  /** 현재 슬라이더 a/b 값으로 색을 살짝 변조해 시각적 다양성 부여. */
+  #aliceColor(a) {
+    const shift = Number(BigInt(a) % 30n) - 15;
+    return { h: (ALICE_BASE_HSL.h + shift + 360) % 360, s: ALICE_BASE_HSL.s, l: ALICE_BASE_HSL.l };
+  }
+  #bobColor(b) {
+    const shift = Number(BigInt(b) % 30n) - 15;
+    return { h: (BOB_BASE_HSL.h + shift + 360) % 360, s: BOB_BASE_HSL.s, l: BOB_BASE_HSL.l };
+  }
+
+  render(state) {
+    if (!this.#ctx || this.#needsInit) {
+      this.init();
+      this.#needsInit = false;
+    }
+    const ctx = this.#ctx;
+    const { w, h } = { w: this.#w, h: this.#h };
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = getComputedStyle(this.#canvas).getPropertyValue("--cv-bg") || "#FAFAF7";
+    ctx.fillRect(0, 0, w, h);
+
+    const step = state.currentStep ?? 0;
+    const a = state.a ?? 6n;
+    const b = state.b ?? 15n;
+
+    const yellow = PUBLIC_HSL;
+    const aliceC = this.#aliceColor(a);
+    const bobC = this.#bobColor(b);
+    const mixA = DHMath.colorMix(yellow, aliceC, 0.5);
+    const mixB = DHMath.colorMix(yellow, bobC, 0.5);
+    const shared = DHMath.colorMix(mixA, bobC, 0.5);
+
+    // 레이아웃: 양쪽에 Alice, Bob. 가운데에 공개 노랑. 단계마다 강조
+    const cx = w / 2;
+    const aliceX = w * 0.18;
+    const bobX = w * 0.82;
+    const topY = h * 0.26;
+    const midY = h * 0.55;
+    const botY = h * 0.85;
+    const R = Math.min(w, h) * 0.10;
+
+    // 이름표
+    ctx.font = `${R * 0.55}px ui-sans-serif, system-ui, "Helvetica Neue", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#333";
+    ctx.fillText("앨리스", aliceX, h * 0.06);
+    ctx.fillText("밥", bobX, h * 0.06);
+    ctx.fillText("공개 채널", cx, h * 0.06);
+
+    // 단계별 그리기
+    if (step >= 0) {
+      // 모두에게 노란 공개색 (도화지)
+      this.#drawCircle(cx, topY, R, yellow, "g (공개)");
+    }
+    if (step >= 1) {
+      // 비밀 색
+      this.#drawCircle(aliceX, topY, R, aliceC, `a = ${a}`);
+      this.#drawCircle(bobX, topY, R, bobC, `b = ${b}`);
+    }
+    if (step >= 2) {
+      // 혼합 색 (공개 채널에 노출)
+      this.#drawArrow(aliceX, topY + R, cx - R, midY);
+      this.#drawArrow(bobX, topY + R, cx + R, midY);
+      this.#drawCircle(cx - R * 1.3, midY, R * 0.9, mixA, "A = g^a mod p");
+      this.#drawCircle(cx + R * 1.3, midY, R * 0.9, mixB, "B = g^b mod p");
+    }
+    if (step >= 3) {
+      // 공유 비밀
+      this.#drawArrow(cx + R * 0.5, midY + R * 0.6, aliceX + R * 0.7, botY - R * 0.6);
+      this.#drawArrow(cx - R * 0.5, midY + R * 0.6, bobX - R * 0.7, botY - R * 0.6);
+      this.#drawCircle(aliceX, botY, R, shared, "공유");
+      this.#drawCircle(bobX, botY, R, shared, "공유");
+
+      // 두 결과를 잇는 = 표시
+      ctx.beginPath();
+      ctx.moveTo(aliceX + R, botY - 3);
+      ctx.lineTo(bobX - R, botY - 3);
+      ctx.moveTo(aliceX + R, botY + 3);
+      ctx.lineTo(bobX - R, botY + 3);
+      ctx.strokeStyle = "#6B4E9B";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  #drawCircle(x, y, r, hsl, label) {
+    const ctx = this.#ctx;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = DHMath.hslToCss(hsl);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.12)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    if (label) {
+      ctx.fillStyle = "#333";
+      ctx.font = `${Math.max(11, r * 0.36)}px ui-monospace, "JetBrains Mono", "Courier New", monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(label, x, y + r + 4);
+    }
+  }
+
+  #drawArrow(fromX, fromY, toX, toY) {
+    const ctx = this.#ctx;
+    ctx.strokeStyle = "#9A9A95";
+    ctx.fillStyle = "#9A9A95";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(fromX, fromY);
+    ctx.lineTo(toX, toY);
+    ctx.stroke();
+    // 화살촉
+    const angle = Math.atan2(toY - fromY, toX - fromX);
+    const headLen = 8;
+    ctx.beginPath();
+    ctx.moveTo(toX, toY);
+    ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  destroy() {
+    this.#ro?.disconnect();
+    if (this.#ctx) {
+      this.#ctx.clearRect(0, 0, this.#w, this.#h);
+    }
+  }
+}
+
+
+// ----- src/data/content.js -----
+// @MX:NOTE: 한국어 카피 모음. 모든 UI 텍스트의 단일 출처.
+
+const COPY = {
+  hero: {
+    h1: "당신의 카톡은 어떻게 안전할까?",
+    sub: "두 사람이 공개 채널에서 비밀을 만드는 마법. 색깔 섞기로 5분만에 직관으로 이해해봅시다.",
+    cta: "시작하기 ↓",
+  },
+
+  usage: {
+    h2: "거의 모든 앱에 숨어 있어요",
+    cards: [
+      {
+        app: "WhatsApp",
+        line: "20억 명이 매일 보내는 메시지가 끝과 끝에서 잠깁니다.",
+        tech: "Signal Protocol = X3DH (Triple Diffie-Hellman)",
+      },
+      {
+        app: "iMessage",
+        line: "애플 기기 간 파란말풍선은 종단간 암호화됩니다.",
+        tech: "ECDH (Curve25519) · 2024년부터 PQ3 단계 도입",
+      },
+      {
+        app: "HTTPS",
+        line: "주소창의 자물쇠 — 은행·쇼핑·검색 모든 웹 트래픽.",
+        tech: "TLS 핸드셰이크의 키 교환: ECDHE",
+      },
+    ],
+  },
+
+  color: {
+    h2: "색깔 섞기로 비밀을 만들어봅시다",
+    intro: "앨리스와 밥은 같은 노란색에서 시작합니다. 각자 비밀 색을 골라 노란색과 섞어 친구에게 보냅니다. 받은 혼합색에 다시 자기 비밀색을 섞으면 둘은 신기하게도 같은 색을 만들어냅니다.",
+    aLabel: "앨리스의 비밀 색",
+    bLabel: "밥의 비밀 색",
+    steps: [
+      "1. 공개 색 합의",
+      "2. 비밀 섞기",
+      "3. 교환",
+      "4. 공유 비밀 완성",
+    ],
+    stepCaptions: [
+      "둘은 같은 노란색에서 출발합니다. 노란색은 누구나 볼 수 있어요.",
+      "앨리스는 분홍을, 밥은 시안을 골라 노란색과 섞습니다. 비밀 색은 자기만 알아요.",
+      "혼합색만 공개 채널로 보냅니다. 도청자가 보아도 원래 비밀 색은 알 수 없어요.",
+      "받은 혼합색에 자기 비밀 색을 다시 섞으면, 둘은 같은 보라색에 도달합니다.",
+    ],
+  },
+
+  math: {
+    h2: "이제 색깔을 숫자로 바꿔봅시다",
+    intro: "색깔 섞기는 사실 수학에서 \"모듈러 거듭제곱\" (g의 어떤 제곱을 p로 나눈 나머지)입니다.",
+    tableHead: ["색깔 비유", "수학 표기"],
+    tableRows: [
+      ["공개 시작 색 (노랑)", "g = 5"],
+      ["색의 도화지(범위)", "p = 23 (소수)"],
+      ["앨리스 비밀 색", "a (Alice의 비밀)"],
+      ["밥 비밀 색", "b (Bob의 비밀)"],
+      ["앨리스 혼합 → 보내기", "A = g^a mod p"],
+      ["밥 혼합 → 보내기", "B = g^b mod p"],
+      ["앨리스의 공유 색", "s = B^a mod p"],
+      ["밥의 공유 색", "s = A^b mod p"],
+    ],
+    stepFormulas: [
+      "p = {p}, g = {g}",
+      "a = {a}  (앨리스 비밀)\nb = {b}  (밥 비밀)",
+      "A = g^a mod p = {g}^{a} mod {p} = {A}\nB = g^b mod p = {g}^{b} mod {p} = {B}",
+      "B^a mod p = {B}^{a} mod {p} = {sA}\nA^b mod p = {A}^{b} mod {p} = {sB}\n→ 공유 비밀 = {shared}",
+    ],
+  },
+
+  calc: {
+    h2: "직접 입력해서 만져봅시다",
+    intro: "원하는 값을 넣어보세요. 계산은 즉시 갱신됩니다.",
+    labels: { p: "p (소수)", g: "g (밑)", a: "a (앨리스 비밀)", b: "b (밥 비밀)" },
+    errors: {
+      pNotPrime: "{p}는 소수가 아닙니다. 가까운 소수: {suggest}",
+      gOutOfRange: "g는 1보다 크고 p보다 작아야 합니다.",
+      aOutOfRange: "a는 1보다 크고 p보다 작아야 합니다.",
+      bOutOfRange: "b는 1보다 크고 p보다 작아야 합니다.",
+    },
+    result: "공유 비밀 = ",
+    matchOk: "✓ 양쪽 값이 일치합니다",
+    matchFail: "✗ 일치하지 않습니다",
+  },
+
+  eve: {
+    h2: "도청자 Eve는 무엇을 알까요?",
+    toggle: "Eve의 시점 보기",
+    sees: "Eve가 본 정보 (공개 채널)",
+    hidden: "Eve가 모르는 정보 (각자 머릿속)",
+    question: "Eve의 숙제: {g}의 몇 제곱을 {p}로 나눈 나머지가 {A}일까?",
+    hint: "이게 \"이산로그 문제\"입니다. 작은 수에서는 풀리지만, 실제 앱은 2048비트 이상의 거대한 소수를 씁니다 — 슈퍼컴퓨터로도 사실상 풀 수 없어요.",
+  },
+
+  limits: {
+    h2: "이게 끝일까요?",
+    body: "기본 디피-헬먼만으로는 \"중간자 공격\"에 약합니다. 누군가 가운데서 끼어들어 양쪽과 별도로 비밀을 만들 수 있어요. 그래서 실제 앱은 \"디지털 서명\"으로 \"이 사람이 맞다\"는 보증을 추가하고, WhatsApp/Signal은 X3DH + Double Ratchet으로 더 정교하게 보강합니다.",
+  },
+
+  summary: {
+    h2: "핵심 3가지",
+    items: [
+      "공개 채널에서도 두 사람이 같은 비밀을 만들 수 있다.",
+      "비밀은 \"섞은 결과\"만 공개되고, 원래 재료는 각자만 안다.",
+      "도청자는 \"섞기를 거꾸로 풀기\"를 해야 하는데, 큰 수에서는 사실상 불가능.",
+    ],
+    further: [
+      { label: "위키피디아 (영문) — Diffie-Hellman key exchange", href: "https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange" },
+      { label: "Practical Cryptography for Developers", href: "https://cryptobook.nakov.com/" },
+      { label: "Signal Protocol 설명", href: "https://signal.org/docs/" },
+    ],
+  },
+
+  footer: {
+    license: "MIT License · 학습용 자료",
+    note: "이 페이지는 정적 HTML+CSS+JS로만 만들어졌습니다. 외부 추적 없음.",
+  },
+
+  keyboard: {
+    title: "키보드 단축키",
+    keys: [
+      ["Space", "재생/일시정지"],
+      ["←  →", "단계 이전/다음"],
+      ["R", "처음으로"],
+      ["E", "Eve 시점 토글"],
+      ["?", "이 도움말 열기/닫기"],
+    ],
+  },
+};
+
+
+// ----- src/scripts/math-panel.js -----
+// @MX:NOTE: 4단계 수식 카드. 현재 단계만 강조.
+
+
+
+
+class MathPanel {
+  #root;
+  #cards = [];
+
+  constructor(root) { this.#root = root; }
+
+  init() {
+    this.#root.innerHTML = "";
+    for (let i = 0; i < COPY.math.stepFormulas.length; i++) {
+      const card = document.createElement("div");
+      card.className = "formula-card";
+      card.setAttribute("role", "group");
+      card.setAttribute("aria-label", `${i + 1}단계 수식`);
+      this.#cards.push(card);
+      this.#root.appendChild(card);
+    }
+  }
+
+  render(state) {
+    if (!this.#cards.length) this.init();
+    const { p, g, a, b, currentStep } = state;
+    const { A, B, sAlice, sBob } = DHMath.computeStep(p, g, a, b);
+    const ctx = { p, g, a, b, A, B, sA: sAlice, sB: sBob, shared: sAlice };
+
+    COPY.math.stepFormulas.forEach((tpl, i) => {
+      const card = this.#cards[i];
+      const text = tpl.replace(/\{(\w+)\}/g, (_, k) => String(ctx[k] ?? ""));
+      card.innerHTML =
+        `<span class="step-num">${i + 1}단계</span>` +
+        text.replace(/\n/g, "<br>");
+      card.setAttribute("data-active", String(i === currentStep));
+    });
+  }
+
+  destroy() {
+    this.#root.innerHTML = "";
+    this.#cards = [];
+  }
+}
+
+
+// ----- src/scripts/calculator.js -----
+// @MX:NOTE: 사용자 직접 입력 + 즉시 계산. validate로 NaN 전파 차단.
+
+
+
+
+class Calculator {
+  #root; #onChange;
+  #inputs = {};
+  #errors = {};
+  #resultEl;
+  #matchEl;
+  #abortCtl;
+
+  constructor(root, onChange = () => {}) {
+    this.#root = root;
+    this.#onChange = onChange;
+    this.#abortCtl = new AbortController();
+  }
+
+  init() {
+    this.#root.innerHTML = `
+      <div class="calc-grid">
+        ${this.#renderField("p", "23")}
+        ${this.#renderField("g", "5")}
+        ${this.#renderField("a", "6")}
+        ${this.#renderField("b", "15")}
+      </div>
+      <div class="calc-result">
+        <span class="muted">${COPY.calc.result}</span>
+        <span class="big" data-result>—</span>
+        <span class="badge-ok" data-match>—</span>
+      </div>
+    `;
+    for (const key of ["p", "g", "a", "b"]) {
+      this.#inputs[key] = this.#root.querySelector(`input[name="${key}"]`);
+      this.#errors[key] = this.#root.querySelector(`[data-error="${key}"]`);
+    }
+    this.#resultEl = this.#root.querySelector("[data-result]");
+    this.#matchEl = this.#root.querySelector("[data-match]");
+
+    this.#bindInputs();
+  }
+
+  #renderField(key, defVal) {
+    return `
+      <div class="form-group">
+        <label for="calc-${key}">${COPY.calc.labels[key]}</label>
+        <input type="number" id="calc-${key}" name="${key}" value="${defVal}" min="2" inputmode="numeric">
+        <span class="error" data-error="${key}" role="alert" aria-live="polite"></span>
+      </div>
+    `;
+  }
+
+  #bindInputs() {
+    const sig = this.#abortCtl.signal;
+    for (const key of ["p", "g", "a", "b"]) {
+      this.#inputs[key].addEventListener("input", () => this.#handleInput(), { signal: sig });
+    }
+  }
+
+  #handleInput() {
+    const values = {};
+    for (const key of ["p", "g", "a", "b"]) {
+      const v = this.#inputs[key].value.trim();
+      values[key] = v === "" ? null : v;
+    }
+    const r = this.validate(values);
+    for (const key of ["p", "g", "a", "b"]) {
+      this.#errors[key].textContent = r.errors[key] || "";
+    }
+    if (r.ok) {
+      this.#onChange({
+        p: BigInt(values.p),
+        g: BigInt(values.g),
+        a: BigInt(values.a),
+        b: BigInt(values.b),
+      });
+    }
+  }
+
+  validate(values) {
+    const errors = {};
+    let p, g, a, b;
+    try { p = BigInt(values.p); } catch { errors.p = "p는 정수여야 합니다"; }
+    try { g = BigInt(values.g); } catch { errors.g = "g는 정수여야 합니다"; }
+    try { a = BigInt(values.a); } catch { errors.a = "a는 정수여야 합니다"; }
+    try { b = BigInt(values.b); } catch { errors.b = "b는 정수여야 합니다"; }
+    if (Object.keys(errors).length) return { ok: false, errors };
+
+    if (!DHMath.isPrime(p)) {
+      const nearest = DHMath.nearestPrime(p);
+      errors.p = COPY.calc.errors.pNotPrime
+        .replace("{p}", String(p))
+        .replace("{suggest}", String(nearest));
+    }
+    if (g <= 1n || g >= p) errors.g = COPY.calc.errors.gOutOfRange;
+    if (a <= 1n || a >= p) errors.a = COPY.calc.errors.aOutOfRange;
+    if (b <= 1n || b >= p) errors.b = COPY.calc.errors.bOutOfRange;
+
+    return { ok: Object.keys(errors).length === 0, errors };
+  }
+
+  render(state) {
+    if (!this.#resultEl) return;
+    // 외부에서 슬라이더로 변경된 a/b도 반영
+    for (const key of ["p", "g", "a", "b"]) {
+      const v = String(state[key]);
+      if (this.#inputs[key].value !== v) this.#inputs[key].value = v;
+      this.#errors[key].textContent = "";
+    }
+    const { sAlice, equal } = DHMath.computeStep(state.p, state.g, state.a, state.b);
+    this.#resultEl.textContent = String(sAlice);
+    this.#matchEl.textContent = equal ? COPY.calc.matchOk : COPY.calc.matchFail;
+    this.#matchEl.className = equal ? "badge-ok" : "badge-fail";
+  }
+
+  destroy() {
+    this.#abortCtl.abort();
+    this.#root.innerHTML = "";
+  }
+}
+
+
+// ----- src/scripts/eve-panel.js -----
+// @MX:NOTE: 도청자 시점 정보 표시 + body 토글로 글로벌 효과 트리거.
+
+
+
+
+class EvePanel {
+  #root;
+
+  constructor(root) { this.#root = root; }
+
+  init() {
+    this.#root.innerHTML = `
+      <div class="eve-cols">
+        <div class="eve-info" data-eve-view>
+          <h4>${COPY.eve.sees}</h4>
+          <dl>
+            <dt>g (공개)</dt><dd data-eve-g>—</dd>
+            <dt>p (공개)</dt><dd data-eve-p>—</dd>
+            <dt>A = g^a mod p</dt><dd data-eve-A>—</dd>
+            <dt>B = g^b mod p</dt><dd data-eve-B>—</dd>
+          </dl>
+        </div>
+        <div class="eve-info" data-secret>
+          <h4>${COPY.eve.hidden}</h4>
+          <dl>
+            <dt>a (앨리스 비밀)</dt><dd class="locked" data-secret-mark>—</dd>
+            <dt>b (밥 비밀)</dt><dd class="locked" data-secret-mark>—</dd>
+            <dt>공유 비밀</dt><dd class="locked" data-secret-mark>—</dd>
+          </dl>
+        </div>
+      </div>
+      <p class="lede" style="margin-top: var(--space-4)" data-eve-question>—</p>
+      <p class="lede" data-eve-hint>${COPY.eve.hint}</p>
+    `;
+  }
+
+  render(state) {
+    if (!this.#root.innerHTML) this.init();
+    const { p, g, a, b } = state;
+    const { A, B, sAlice } = DHMath.computeStep(p, g, a, b);
+    this.#root.querySelector("[data-eve-g]").textContent = String(g);
+    this.#root.querySelector("[data-eve-p]").textContent = String(p);
+    this.#root.querySelector("[data-eve-A]").textContent = String(A);
+    this.#root.querySelector("[data-eve-B]").textContent = String(B);
+
+    const sec = this.#root.querySelectorAll("[data-secret-mark]");
+    if (state.eveMode) {
+      sec[0].textContent = "🔒";
+      sec[1].textContent = "🔒";
+      sec[2].textContent = "🔒";
+    } else {
+      sec[0].textContent = String(a);
+      sec[1].textContent = String(b);
+      sec[2].textContent = String(sAlice);
+    }
+
+    this.#root.querySelector("[data-eve-question]").textContent =
+      COPY.eve.question
+        .replace("{g}", String(g))
+        .replace("{p}", String(p))
+        .replace("{A}", String(A));
+  }
+
+  toggle(on) {
+    document.body.dataset.eveMode = on ? "on" : "off";
+  }
+
+  destroy() {
+    this.#root.innerHTML = "";
+  }
+}
+
+
+// ----- src/scripts/main.js -----
+// @MX:NOTE: 단방향 데이터플로우 컨트롤러. setState → 모든 renderer.render.
+
+
+
+
+
+
+
+
+
+class App {
+  #state = {
+    p: 23n, g: 5n, a: 6n, b: 15n,
+    currentStep: 0,
+    isPlaying: false,
+    eveMode: false,
+  };
+  #renderers = [];
+  #stepper; #controls; #canvas; #math; #calc; #eve;
+  #aSliderVal; #bSliderVal;
+  #stepDots; #stepCaption;
+  #pendingState = null;
+  #rafId = null;
+
+  constructor() {}
+
+  init() {
+    // 콘텐츠 텍스트 채우기
+    this.#fillStaticCopy();
+
+    // 진행 표시 활성화
+    this.#initProgressNav();
+
+    // Stepper
+    this.#stepper = new Stepper({
+      totalSteps: 4,
+      intervalMs: 1700,
+      onChange: ({ step, playing }) => {
+        this.setState({ currentStep: step, isPlaying: playing });
+      },
+    });
+
+    // 슬라이더 값 표시 요소
+    this.#aSliderVal = document.querySelector("[data-a-value]");
+    this.#bSliderVal = document.querySelector("[data-b-value]");
+    this.#stepDots = document.querySelectorAll(".step-dots .dot");
+    this.#stepCaption = document.querySelector("[data-step-caption]");
+
+    // Renderers
+    this.#canvas = new ColorMixCanvas(document.querySelector("canvas.color-mix"));
+    this.#canvas.init();
+    this.#renderers.push(this.#canvas);
+
+    this.#math = new MathPanel(document.querySelector("[data-math-panel]"));
+    this.#math.init();
+    this.#renderers.push(this.#math);
+
+    this.#calc = new Calculator(
+      document.querySelector("[data-calculator]"),
+      (patch) => this.setState(patch),
+    );
+    this.#calc.init();
+    this.#renderers.push(this.#calc);
+
+    this.#eve = new EvePanel(document.querySelector("[data-eve-panel]"));
+    this.#eve.init();
+    this.#renderers.push(this.#eve);
+
+    // Controls
+    this.#controls = new Controls({
+      aSlider: document.querySelector("#slider-a"),
+      bSlider: document.querySelector("#slider-b"),
+      eveToggle: document.querySelector("#eve-toggle"),
+      onChange: (patch) => this.setState(patch),
+    });
+    this.#controls.init();
+    this.#controls.bindKeyboard({
+      onTogglePlay: () => this.#stepper.toggle(),
+      onNext: () => this.#stepper.next(),
+      onPrev: () => this.#stepper.prev(),
+      onReset: () => this.#stepper.reset(),
+      onEve: () => {
+        const next = !this.#state.eveMode;
+        const t = document.querySelector("#eve-toggle");
+        if (t) t.checked = next;
+        this.setState({ eveMode: next });
+      },
+      onHelp: () => this.#toggleHelp(),
+    });
+
+    // 플레이어 버튼
+    document.querySelector("[data-play]")?.addEventListener("click", () => this.#stepper.toggle());
+    document.querySelector("[data-next]")?.addEventListener("click", () => this.#stepper.next());
+    document.querySelector("[data-prev]")?.addEventListener("click", () => this.#stepper.prev());
+    document.querySelector("[data-reset]")?.addEventListener("click", () => this.#stepper.reset());
+
+    // 도움말 모달
+    document.querySelector("[data-help-open]")?.addEventListener("click", () => this.#toggleHelp());
+    document.querySelector("[data-help-close]")?.addEventListener("click", () => this.#toggleHelp(false));
+
+    // initial render
+    this.setState({});
+  }
+
+  setState(patch = {}) {
+    if (!this.#pendingState) this.#pendingState = {};
+    Object.assign(this.#pendingState, patch);
+    if (this.#rafId !== null) return;
+    this.#rafId = requestAnimationFrame(() => {
+      this.#rafId = null;
+      const merged = this.#pendingState;
+      this.#pendingState = null;
+      this.#commitState(merged);
+    });
+  }
+
+  #commitState(patch) {
+    Object.assign(this.#state, patch);
+    this.#syncSliderDisplays();
+    this.#syncStepDots();
+    this.#syncStepCaption();
+    this.#syncPlayButton();
+    for (const r of this.#renderers) r.render(this.#state);
+    if (patch.eveMode !== undefined) this.#eve.toggle(this.#state.eveMode);
+  }
+
+  #syncSliderDisplays() {
+    if (this.#aSliderVal) this.#aSliderVal.textContent = String(this.#state.a);
+    if (this.#bSliderVal) this.#bSliderVal.textContent = String(this.#state.b);
+    const aSlider = document.querySelector("#slider-a");
+    const bSlider = document.querySelector("#slider-b");
+    if (aSlider && aSlider.value !== String(this.#state.a)) aSlider.value = String(this.#state.a);
+    if (bSlider && bSlider.value !== String(this.#state.b)) bSlider.value = String(this.#state.b);
+  }
+
+  #syncStepDots() {
+    this.#stepDots?.forEach((d, i) => {
+      d.classList.toggle("active", i === this.#state.currentStep);
+    });
+  }
+
+  #syncStepCaption() {
+    if (this.#stepCaption) {
+      const cap = COPY.color.stepCaptions[this.#state.currentStep] ?? "";
+      this.#stepCaption.textContent = cap;
+    }
+  }
+
+  #syncPlayButton() {
+    const btn = document.querySelector("[data-play]");
+    if (btn) btn.textContent = this.#state.isPlaying ? "❚❚ 일시정지" : "▶ 재생";
+  }
+
+  #fillStaticCopy() {
+    const set = (sel, val) => { const el = document.querySelector(sel); if (el && val !== undefined) el.textContent = val; };
+    set("[data-hero-h1]", COPY.hero.h1);
+    set("[data-hero-sub]", COPY.hero.sub);
+    set("[data-hero-cta]", COPY.hero.cta);
+
+    set("[data-usage-h2]", COPY.usage.h2);
+    const usageGrid = document.querySelector("[data-usage-grid]");
+    if (usageGrid) {
+      usageGrid.innerHTML = COPY.usage.cards.map(c => `
+        <div class="card">
+          <div class="card-app">${c.app}</div>
+          <div>${c.line}</div>
+          <div class="card-tech">${c.tech}</div>
+        </div>
+      `).join("");
+    }
+
+    set("[data-color-h2]", COPY.color.h2);
+    set("[data-color-intro]", COPY.color.intro);
+    set("[data-a-label]", COPY.color.aLabel);
+    set("[data-b-label]", COPY.color.bLabel);
+
+    set("[data-math-h2]", COPY.math.h2);
+    set("[data-math-intro]", COPY.math.intro);
+    const mTable = document.querySelector("[data-math-table]");
+    if (mTable) {
+      mTable.innerHTML = `
+        <thead><tr><th>${COPY.math.tableHead[0]}</th><th>${COPY.math.tableHead[1]}</th></tr></thead>
+        <tbody>${COPY.math.tableRows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</tbody>
+      `;
+    }
+
+    set("[data-calc-h2]", COPY.calc.h2);
+    set("[data-calc-intro]", COPY.calc.intro);
+
+    set("[data-eve-h2]", COPY.eve.h2);
+    set("[data-eve-toggle-label]", COPY.eve.toggle);
+
+    set("[data-limits-h2]", COPY.limits.h2);
+    set("[data-limits-body]", COPY.limits.body);
+
+    set("[data-summary-h2]", COPY.summary.h2);
+    const sumList = document.querySelector("[data-summary-list]");
+    if (sumList) sumList.innerHTML = COPY.summary.items.map(i => `<li>${i}</li>`).join("");
+
+    const further = document.querySelector("[data-further]");
+    if (further) further.innerHTML = COPY.summary.further.map(
+      f => `<li><a href="${f.href}" target="_blank" rel="noopener">${f.label}</a></li>`
+    ).join("");
+
+    set("[data-footer-license]", COPY.footer.license);
+    set("[data-footer-note]", COPY.footer.note);
+
+    // 도움말 모달
+    const helpTbody = document.querySelector("[data-help-tbody]");
+    if (helpTbody) helpTbody.innerHTML = COPY.keyboard.keys.map(
+      k => `<tr><td>${k[0]}</td><td>${k[1]}</td></tr>`
+    ).join("");
+    set("[data-help-title]", COPY.keyboard.title);
+
+    // 색 견본 (슬라이더 옆)
+    const aSw = document.querySelector("[data-a-swatch]");
+    const bSw = document.querySelector("[data-b-swatch]");
+    if (aSw) aSw.style.background = "var(--color-alice)";
+    if (bSw) bSw.style.background = "var(--color-bob)";
+  }
+
+  #initProgressNav() {
+    const links = document.querySelectorAll(".progress-nav a");
+    const targets = Array.from(links).map(a => document.querySelector(a.getAttribute("href")));
+    const obs = new IntersectionObserver((entries) => {
+      const visible = entries.filter(e => e.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      links.forEach(a => a.removeAttribute("aria-current"));
+      const idx = targets.indexOf(visible.target);
+      if (idx >= 0) links[idx].setAttribute("aria-current", "true");
+    }, { threshold: [0.2, 0.5, 0.8] });
+    targets.forEach(t => t && obs.observe(t));
+  }
+
+  #toggleHelp(forceState) {
+    const dlg = document.querySelector("[data-help-dialog]");
+    if (!dlg) return;
+    const open = dlg.hasAttribute("open");
+    const wantOpen = forceState === undefined ? !open : !!forceState;
+    if (wantOpen) {
+      if (typeof dlg.showModal === "function") dlg.showModal();
+      else dlg.setAttribute("open", "");
+    } else {
+      if (typeof dlg.close === "function") dlg.close();
+      else dlg.removeAttribute("open");
+    }
+  }
+
+  destroy() {
+    this.#stepper?.destroy();
+    this.#controls?.destroy();
+    for (const r of this.#renderers) r.destroy();
+    this.#renderers = [];
+  }
+}
+
+// 부팅 (async bootstrap 패턴, fire-and-forget 회피)
+async function bootstrap() {
+  // 폰트 준비를 병렬 대기 (Canvas 측정 정확도)
+  if (document.fonts?.ready) {
+    await Promise.race([
+      document.fonts.ready,
+      new Promise(res => setTimeout(res, 800)),
+    ]);
+  }
+  const app = new App();
+  app.init();
+  window.__app = app;
+}
+
+const start = () => {
+  bootstrap().catch((err) => {
+    console.error("[bootstrap]", err);
+    document.body.dataset.bootError = err.message;
+  });
+};
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", start);
+} else {
+  start();
+}
+
+</script>
+</body>
+</html>

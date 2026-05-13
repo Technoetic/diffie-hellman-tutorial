@@ -1,0 +1,361 @@
+/* @MX:NOTE: 카드/슬라이더/버튼/캔버스/뱃지 컴포넌트 */
+
+/* 카드 (사용 사례) ────────────────────────────── */
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  transition: transform var(--dur-base) var(--ease-out),
+              box-shadow var(--dur-base) var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.card .card-app {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: var(--fw-bold);
+}
+
+.card .card-tech {
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+  color: var(--color-muted);
+}
+
+/* 슬라이더 ───────────────────────────────────── */
+
+.slider-group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.slider-label {
+  font-size: var(--fs-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slider-label .name {
+  font-weight: var(--fw-bold);
+}
+
+.slider-label .swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: var(--space-1);
+  border: 1px solid var(--color-border);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+  height: 36px;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 2px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-fg);
+  border: 3px solid var(--color-bg);
+  margin-top: -8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.18);
+}
+
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-alice);
+  outline-offset: 2px;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 2px;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-fg);
+  border: 3px solid var(--color-bg);
+  box-shadow: 0 1px 3px rgba(0,0,0,.18);
+}
+
+.slider-value {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-bold);
+  width: 3ch;
+  text-align: right;
+}
+
+/* Stepper 버튼 ─────────────────────────────── */
+
+.player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.player .btn {
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+}
+
+.player .btn.primary {
+  background: var(--color-fg);
+  color: var(--color-bg);
+  border-color: var(--color-fg);
+}
+
+.player .step-dots {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.player .step-dots .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-border);
+  transition: background var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+
+.player .step-dots .dot.active {
+  background: var(--color-fg);
+  transform: scale(1.2);
+}
+
+.step-caption {
+  margin-top: var(--space-3);
+  font-size: var(--fs-3);
+  color: var(--color-muted);
+  min-height: 3em;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+/* Canvas ───────────────────────────────────── */
+
+.canvas-wrap {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  overflow: hidden;
+  min-height: 240px;
+  contain: layout;
+}
+
+canvas.color-mix {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+/* 수식 카드 ────────────────────────────────── */
+
+.formula-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-3);
+  white-space: pre-wrap;
+  color: var(--color-muted);
+  transition: color var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out),
+              background var(--dur-base) var(--ease-out);
+}
+
+.formula-card[data-active="true"] {
+  color: var(--color-fg);
+  border-color: var(--color-fg);
+  background: var(--color-bg);
+}
+
+.formula-card .step-num {
+  font-family: var(--font-ui);
+  font-size: var(--fs-4);
+  color: var(--color-muted);
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+.formula-card[data-active="true"] .step-num {
+  color: var(--color-fg);
+  font-weight: var(--fw-bold);
+}
+
+/* 결과 뱃지 ────────────────────────────────── */
+
+.badge-ok {
+  color: var(--color-shared);
+  font-weight: var(--fw-bold);
+}
+
+.badge-fail {
+  color: var(--color-eve);
+  font-weight: var(--fw-bold);
+}
+
+/* Eve 토글 (큰 스위치) ──────────────────────── */
+
+.eve-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+  user-select: none;
+}
+
+.eve-toggle input { display: none; }
+
+.eve-toggle .track {
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--color-border);
+  position: relative;
+  transition: background var(--dur-base) var(--ease-out);
+}
+
+.eve-toggle .track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.eve-toggle input:checked + .track {
+  background: var(--color-eve);
+}
+
+.eve-toggle input:checked + .track::after {
+  transform: translateX(24px);
+}
+
+.eve-toggle .label {
+  font-weight: var(--fw-bold);
+}
+
+.eve-info {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+}
+
+.eve-info h4 {
+  font-family: var(--font-ui);
+  font-size: var(--fs-3);
+  margin: 0 0 var(--space-2);
+}
+
+.eve-info dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+}
+
+.eve-info dt { color: var(--color-muted); }
+.eve-info dd { margin: 0; font-weight: var(--fw-bold); }
+.eve-info .locked { color: var(--color-eve); }
+
+/* Form group (계산기) ─────────────────────────── */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.form-group label {
+  font-size: var(--fs-4);
+  font-weight: var(--fw-bold);
+}
+
+.form-group .error {
+  color: var(--color-eve);
+  font-size: var(--fs-4);
+  min-height: 1.4em;
+}
+
+/* 도움말 모달 ─────────────────────────────── */
+
+.help-dialog {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  max-width: 400px;
+  background: var(--color-surface);
+  color: var(--color-fg);
+}
+
+.help-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.help-dialog table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.help-dialog td {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--fs-4);
+}
+
+.help-dialog td:first-child {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-bold);
+}

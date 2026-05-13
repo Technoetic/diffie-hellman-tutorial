@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["src/scripts/main.js", "index.html"],
+  "project": ["src/**/*.{js,css,html}", "index.html"],
+  "ignore": [
+    "step_archive/**",
+    "node_modules/**",
+    "tests/**"
+  ]
+}

@@ -1,0 +1,20 @@
+/* @MX:NOTE: 도청자 모드 활성 시 시각 효과 */
+
+body[data-eve-mode="on"] {
+  --eve-tint: color-mix(in oklab, var(--color-eve) 8%, transparent);
+}
+
+body[data-eve-mode="on"] .section[data-public-only] [data-secret] {
+  filter: blur(6px);
+  pointer-events: none;
+  position: relative;
+}
+
+body[data-eve-mode="on"] [data-secret-mark]::after {
+  content: " 🔒";
+}
+
+body[data-eve-mode="on"] .eve-info[data-eve-view] {
+  border-color: var(--color-eve);
+  background: var(--eve-tint);
+}
